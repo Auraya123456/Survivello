@@ -236,15 +236,17 @@ const Game = {
     // Získá konkrétní obrázek biomu (náhodná varianta závislá na souřadnicích)
     getBiomeImage: function(biome, x, y) {
         // Použijeme pseudo-náhodnost, aby se pro stejné souřadnice vrátil vždy stejný obrázek.
-        // random2D vrací číslo 0.0 - 1.0. Chceme výsledek 1 nebo 2.
-        const variant = Math.floor(MapGenerator.random2D(x * 1.5, y * 1.5) * 2) + 1;
+        // random2D vrací číslo 0.0 až 0.999... Pro 4 varianty dostaneme výsledek 1 až 4.
+        const variant = Math.floor(MapGenerator.random2D(x * 1.5, y * 1.5) * 4) + 1;
         
         switch (biome) {
-            case "Město": return `Pictures/town_${variant}.png`;
-            case "Les": return `Pictures/forest_${variant}.png`;
-            case "Louka": return `Pictures/field_${variant}.png`;
-            case "Jezero": return `Pictures/lake_${variant}.png`;
-            default: return "";
+            case "Les": return `Pictures/forest_${variant}.jpg`;
+            case "Louka": return `Pictures/field_${variant}.jpg`;
+            // Jezero a Město zatím nemají obrázky – použije se jednobarevné náhradní pozadí
+            case "Jezero":
+            case "Město":
+            default:
+                return "";
         }
     },
 
@@ -302,9 +304,15 @@ const Game = {
             // Zrušíme případnou barvu z placeholderu
             gameView.style.backgroundColor = "transparent";
         } else {
-            // Fallback (nemělo by nastat)
+            // Náhradní jednobarevné pozadí pro biomy bez obrázku (zatím Jezero a Město)
             gameView.style.backgroundImage = "none";
-            gameView.style.backgroundColor = "#2b0a0a";
+            if (currentBiome === "Jezero") {
+                gameView.style.backgroundColor = "#122a3a";
+            } else if (currentBiome === "Město") {
+                gameView.style.backgroundColor = "#2b0a0a";
+            } else {
+                gameView.style.backgroundColor = "#1a1a1a";
+            }
         }
     }
 };
